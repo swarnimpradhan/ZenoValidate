@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZENO Validate - Transaction Audit Dashboard</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="light-mode">
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="app-sidebar">
+            <div class="sidebar-header">
+                <i data-lucide="shield-check" class="sidebar-logo-icon"></i>
+                <span class="sidebar-brand">ZenoValidate</span>
+            </div>
+
+            <nav class="sidebar-nav">
+                <ul class="sidebar-menu">
+                    <li class="sidebar-menu-item active" data-view="dashboard">
+                        <a>
+                            <div class="menu-link-inner">
+                                <i data-lucide="layout-dashboard"></i>
+                                <span>Dashboard</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="sidebar-menu-item" data-view="configs">
+                        <a>
+                            <div class="menu-link-inner">
+                                <i data-lucide="sliders-horizontal"></i>
+                                <span>Rules Config</span>
+                            </div>
+                            <span class="menu-badge" id="badge-rules-count">4</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-menu-item" data-view="transactions">
+                        <a>
+                            <div class="menu-link-inner">
+                                <i data-lucide="check-square"></i>
+                                <span>Transactions</span>
+                            </div>
+                            <span class="menu-badge" id="badge-errors-count">0</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-menu-item" data-view="exports">
+                        <a>
+                            <div class="menu-link-inner">
+                                <i data-lucide="download"></i>
+                                <span>Export Data</span>
+                            </div>
+                        </a>
+                    </li>
+                </ul>
+
+                <h3 class="sidebar-section-title">Recent Files</h3>
+                <ul class="sidebar-menu" id="recent-files-list">
+                    <li class="sidebar-menu-item" data-file="test_transactions.csv">
+                        <a>
+                            <div class="menu-link-inner">
+                                <i data-lucide="file-text"></i>
+                                <span>test_transactions.csv</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="sidebar-menu-item" data-file="unmapped_headers_transactions.csv">
+                        <a>
+                            <div class="menu-link-inner">
+                                <i data-lucide="file-text"></i>
+                                <span>unmapped_headers.csv</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="sidebar-menu-item" data-file="heavy_errors_transactions.csv">
+                        <a>
+                            <div class="menu-link-inner">
+                                <i data-lucide="file-text"></i>
+                                <span>heavy_errors.csv</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="sidebar-menu-item" data-file="large_dataset_transactions.csv">
+                        <a>
+                            <div class="menu-link-inner">
+                                <i data-lucide="file-text"></i>
+                                <span>large_dataset.csv</span>
+                            </div>
+                        </a>
+                    </li>
+                </ul>
+
+            <div class="sidebar-footer">
+                <div class="profile-card">
+                    <img src="StudentPhoto (1).jpg" alt="Swarnim Pradhan" class="member-avatar">
+                    <div class="member-info">
+                        <span class="member-name">Swarnim Pradhan</span>
+                        <span class="member-role">Lead Auditor</span>
+                    </div>
+                </div>
+                <button class="btn-signout" id="theme-toggle-btn" aria-label="Toggle Theme">
+                    <i data-lucide="sun" id="theme-icon"></i>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- App Header Controls -->
+            <header class="app-header">
+                <div class="header-left">
+                    <div class="search-wrapper">
+                        <i data-lucide="search"></i>
+                        <input type="text" id="global-search-input" placeholder="Search transactions...">
+                    </div>
+                </div>
+                <div class="header-controls">
+                    <button class="control-btn" id="btn-sort-trigger">
+                        <i data-lucide="arrow-up-down"></i>
+                        <span>Sort by</span>
+                    </button>
+                    <button class="control-btn" id="btn-filter-trigger">
+                        <i data-lucide="filter"></i>
+                        <span>Filters</span>
+                    </button>
+                    <button class="btn-primary-dark" id="btn-upload-modal-trigger">
+                        <i data-lucide="plus"></i>
+                        <span>Validate CSV</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Views Switch Container -->
+            <div class="views-container">
+                
+                <!-- VIEW: Dashboard (Overview and charts) -->
+                <section id="view-dashboard" class="view-section active">
+                    <!-- KPI Summary Block (Cream Palette Container) -->
+                    <div class="kpi-container">
+                        <!-- Chart block -->
+                        <div class="kpi-chart-box">
+                            <span class="kpi-chart-title">New Errors Trend</span>
+                            <div class="kpi-chart-wrapper">
+                                <canvas id="chart-errors"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Circular radial success gauge -->
+                        <div class="kpi-gauge-box">
+                            <div class="radial-gauge-wrapper">
+                                <svg viewBox="0 0 100 100" class="radial-gauge">
+                                    <circle cx="50" cy="50" r="40" class="gauge-bg"></circle>
+                                    <circle cx="50" cy="50" r="40" class="gauge-fill" id="dashboard-gauge-fill"></circle>
+                                </svg>
+                                <div class="gauge-text">
+                                    <span class="gauge-pct" id="dashboard-success-rate">0%</span>
+                                </div>
+                            </div>
+                            <div class="gauge-info">
+                                <span class="gauge-val-label" id="dashboard-success-label">0%</span>
+                                <span class="gauge-subtext">Successful validations</span>
+                            </div>
+                        </div>
+
+                        <!-- Numeric counts and totals -->
+                        <div class="kpi-stats-box">
+                            <div class="stat-item">
+                                <span class="stat-number" id="dashboard-total-records">0</span>
+                                <span class="stat-label-crm">Transactions checked</span>
+                            </div>
+                            <button class="stat-arrow-btn" id="dashboard-next-arrow" title="View Transactions">
+                                <i data-lucide="arrow-right"></i>
+                            </button>
+                            <div class="stat-item">
+                                <span class="stat-number" id="dashboard-total-value">$0</span>
+                                <span class="stat-label-crm">Total verified volume</span>
+                            </div>
+                            <button class="stat-arrow-btn" title="Detailed Value Analysis">
+                                <i data-lucide="arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Additional Charts / Details Section -->
+                    <div class="config-container-grid">
+                        <div class="config-card-premium" style="grid-column: span 1;">
+                            <div class="config-card-header">
+                                <i data-lucide="pie-chart"></i>
+                                <h3>Payment Distribution</h3>
+                            </div>
+                            <div class="config-card-body" style="height: 250px; position: relative;">
+                                <canvas id="chart-payments"></canvas>
+                            </div>
+                        </div>
+                        <div class="config-card-premium" style="grid-column: span 1;">
+                            <div class="config-card-header">
+                                <i data-lucide="activity"></i>
+                                <h3>Engine Audit Status</h3>
+                            </div>
+                            <div class="config-card-body">
+                                <div class="detail-row-group">
+                                    <div class="detail-row-item">
+                                        <span class="detail-row-label">Engine Version</span>
+                                        <span class="detail-row-value">v1.2.4</span>
+                                    </div>
+                                    <div class="detail-row-item">
+                                        <span class="detail-row-label">Data Security</span>
+                                        <span class="detail-row-value text-emerald">100% Client-Side</span>
+                                    </div>
+                                    <div class="detail-row-item">
+                                        <span class="detail-row-label">Rules Evaluated</span>
+                                        <span class="detail-row-value" id="stats-rules-evaluated">4 active</span>
+                                    </div>
+                                    <div class="detail-row-item">
+                                        <span class="detail-row-label">Processing Time</span>
+                                        <span class="detail-row-value">22ms</span>
+                                    </div>
+                                    <div class="detail-row-item">
+                                        <span class="detail-row-label">Last File Processed</span>
+                                        <span class="detail-row-value" id="stats-last-filename">None</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Empty state dropzone inside dashboard when no file loaded -->
+                    <div id="dashboard-empty-dropzone" class="upload-modal-dropzone">
+                        <div class="upload-icon-circle">
+                            <i data-lucide="cloud-upload"></i>
+                        </div>
+                        <div class="upload-dropzone-text">
+                            <h3>Upload CSV to Begin Transaction Audit</h3>
+                            <p>Drag and drop files here or click to browse files locally.</p>
+                        </div>
+                        <div class="sample-csv-actions">
+                            <button class="btn-primary-dark" id="dashboard-btn-load-sample">
+                                <i data-lucide="arrow-right-circle"></i> Load Sample Data
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW: Configurations (Rules and settings) -->
+                <section id="view-configs" class="view-section">
+                    <div class="board-header">
+                        <div class="board-title-wrapper">
+                            <h2 class="board-title">Audit Integrity Rule Sets</h2>
+                        </div>
+                    </div>
+
+                    <div class="config-container-grid">
+                        <!-- Card 1: Phone Rules -->
+                        <div class="config-card-premium">
+                            <div class="config-card-header">
+                                <i data-lucide="phone"></i>
+                                <h3>Phone Rules</h3>
+                            </div>
+                            <div class="config-card-body">
+                                <div class="rules-scroll-box" id="phone-rules-list">
+                                    <!-- Injected dynamically -->
+                                </div>
+                                <button type="button" class="btn-action-outline" id="btn-add-phone-rule">
+                                    <i data-lucide="plus"></i> Add Country Rule
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Card 2: Date formats -->
+                        <div class="config-card-premium">
+                            <div class="config-card-header">
+                                <i data-lucide="calendar"></i>
+                                <h3>Date & Time formats</h3>
+                            </div>
+                            <div class="config-card-body">
+                                <div class="form-group">
+                                    <label class="form-label-premium" for="date-format-select">Predefined Format</label>
+                                    <select id="date-format-select" class="form-input-premium">
+                                        <option value="YYYY-MM-DD">YYYY-MM-DD</option>
+                                        <option value="DD/MM/YYYY">DD/MM/YYYY</option>
+                                        <option value="MM/DD/YYYY">MM/DD/YYYY</option>
+                                        <option value="YYYY-MM-DD HH:mm:ss">YYYY-MM-DD HH:mm:ss</option>
+                                        <option value="DD-MM-YYYY HH:mm">DD-MM-YYYY HH:mm</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label-premium" for="date-column-select">Date Column Name</label>
+                                    <input type="text" id="date-column-select" class="form-input-premium" value="Order Date" placeholder="e.g. Order Date">
+                                    <span class="form-help-premium">Must match your CSV column exactly.</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 3: Payment modes -->
+                        <div class="config-card-premium">
+                            <div class="config-card-header">
+                                <i data-lucide="credit-card"></i>
+                                <h3>Payment Modes</h3>
+                            </div>
+                            <div class="config-card-body">
+                                <div class="payment-tags-wrapper" id="payment-modes-list">
+                                    <!-- Injected dynamically -->
+                                </div>
+                                <div class="tag-adder-form">
+                                    <input type="text" id="new-payment-mode" class="form-input-premium" placeholder="New payment mode...">
+                                    <button type="button" id="btn-add-payment-mode" class="btn-primary-dark" style="padding: 10px 14px;">
+                                        <i data-lucide="plus"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 4: File Splitting -->
+                        <div class="config-card-premium">
+                            <div class="config-card-header">
+                                <i data-lucide="split"></i>
+                                <h3>File Splitting</h3>
+                            </div>
+                            <div class="config-card-body">
+                                <div class="form-group">
+                                    <label class="form-label-premium" for="split-size-input">Rows per Chunk</label>
+                                    <input type="number" id="split-size-input" class="form-input-premium" value="100" min="10" max="10000">
+                                    <span class="form-help-premium">Split cleaned output into multiple CSV chunks.</span>
+                                </div>
+                                <button type="button" class="btn-action-danger-outline" id="btn-reset-configs" style="margin-top: auto;">
+                                    <i data-lucide="rotate-ccw"></i> Reset Defaults
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW: Transactions (Kanban Board and Table) -->
+                <section id="view-transactions" class="view-section">
+                    <div class="board-header">
+                        <div class="board-title-wrapper">
+                            <h2 class="board-title" id="transactions-dataset-title">Dataset Audit Review</h2>
+                        </div>
+                        <div class="toggle-group">
+                            <button class="toggle-btn active" data-mode="board" id="toggle-board-btn">
+                                <i data-lucide="kanban"></i>
+                                <span>Board</span>
+                            </button>
+                            <button class="toggle-btn" data-mode="table" id="toggle-table-btn">
+                                <i data-lucide="table"></i>
+                                <span>Table</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Kanban Board Interface -->
+                    <div id="transactions-board" class="kanban-board">
+                        <!-- Column 1: Clean Pass -->
+                        <div class="kanban-column" id="col-clean">
+                            <div class="column-header">
+                                <span class="column-header-title">Clean Pass</span>
+                                <div class="column-badge-wrapper">
+                                    <div class="column-badge" style="color: var(--accent-green); border-color: rgba(0, 194, 101, 0.2); background-color: var(--bg-emerald-tint);">
+                                        <i data-lucide="check-circle-2"></i>
+                                        <span class="col-count" id="count-clean">0</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="column-cards-list" id="cards-clean">
+                                <!-- Cards injected dynamically -->
+                            </div>
+                        </div>
+
+                        <!-- Column 2: Format Warnings -->
+                        <div class="kanban-column" id="col-format">
+                            <div class="column-header">
+                                <span class="column-header-title">Format Warnings</span>
+                                <div class="column-badge-wrapper">
+                                    <div class="column-badge" style="color: var(--color-blue); border-color: rgba(59, 130, 246, 0.2); background-color: var(--bg-blue-tint);">
+                                        <i data-lucide="alert-circle"></i>
+                                        <span class="col-count" id="count-format">0</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="column-cards-list" id="cards-format">
+                                <!-- Cards injected dynamically -->
+                            </div>
+                        </div>
+
+                        <!-- Column 3: Math Mismatches -->
+                        <div class="kanban-column" id="col-math">
+                            <div class="column-header">
+                                <span class="column-header-title">Math Mismatch</span>
+                                <div class="column-badge-wrapper">
+                                    <div class="column-badge" style="color: var(--color-rose); border-color: rgba(244, 63, 94, 0.2); background-color: var(--bg-rose-tint);">
+                                        <i data-lucide="calculator"></i>
+                                        <span class="col-count" id="count-math">0</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="column-cards-list" id="cards-math">
+                                <!-- Cards injected dynamically -->
+                            </div>
+                        </div>
+
+                        <!-- Column 4: Missing & Others -->
+                        <div class="kanban-column" id="col-missing">
+                            <div class="column-header">
+                                <span class="column-header-title">Missing & Others</span>
+                                <div class="column-badge-wrapper">
+                                    <div class="column-badge" style="color: var(--text-secondary); border-color: var(--border-color); background-color: var(--bg-selected-light);">
+                                        <i data-lucide="x-circle"></i>
+                                        <span class="col-count" id="count-missing">0</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="column-cards-list" id="cards-missing">
+                                <!-- Cards injected dynamically -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Table List Interface -->
+                    <div id="transactions-table-view" class="table-view-card hidden">
+                        <div class="table-view-scroll">
+                            <table class="premium-table">
+                                <thead>
+                                    <tr id="preview-table-header">
+                                        <!-- Injected dynamically -->
+                                    </tr>
+                                </thead>
+                                <tbody id="preview-table-body">
+                                    <!-- Injected dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="table-view-footer">
+                            <span id="table-pagination-info">Showing 0 of 0 records</span>
+                            <span class="text-muted">Double-click a cell or column header to view validation logs</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW: Exports (File downloads) -->
+                <section id="view-exports" class="view-section">
+                    <div class="board-header">
+                        <div class="board-title-wrapper">
+                            <h2 class="board-title">Export Clean Datasets & Error Reports</h2>
+                        </div>
+                    </div>
+
+                    <div class="exports-container-grid">
+                        <!-- Card 1: Clean CSV -->
+                        <div class="export-card-premium export-clean">
+                            <div class="export-icon-box">
+                                <i data-lucide="check-circle-2"></i>
+                            </div>
+                            <div class="export-details-wrapper">
+                                <h3 class="export-title">Clean Transaction Log</h3>
+                                <p class="export-desc">Download fully cleaned records that passed all phone, date format, and arithmetic check validation. Ready for direct database imports.</p>
+                            </div>
+                            <button type="button" class="btn-export-download" id="btn-download-clean">
+                                <i data-lucide="download"></i>
+                                <span>Download Clean CSV</span>
+                            </button>
+                        </div>
+
+                        <!-- Card 2: Error CSV -->
+                        <div class="export-card-premium export-errors">
+                            <div class="export-icon-box">
+                                <i data-lucide="alert-octagon"></i>
+                            </div>
+                            <div class="export-details-wrapper">
+                                <h3 class="export-title">Validation Error Log</h3>
+                                <p class="export-desc">Download a comprehensive report containing all invalid transactions, appended with validation failure reason logs explaining precisely what went wrong.</p>
+                            </div>
+                            <button type="button" class="btn-export-download" id="btn-download-errors">
+                                <i data-lucide="download"></i>
+                                <span>Download Error Log</span>
+                            </button>
+                        </div>
+
+                        <!-- Card 3: Split ZIP -->
+                        <div class="export-card-premium export-splits">
+                            <div class="export-icon-box">
+                                <i data-lucide="folder-archive"></i>
+                            </div>
+                            <div class="export-details-wrapper">
+                                <h3 class="export-title">Split Chunks ZIP Archive</h3>
+                                <p class="export-desc">Export valid transaction logs split into multiple smaller files, compressed inside a standard ZIP folder. Useful for processing large datasets in batches.</p>
+                            </div>
+                            <button type="button" class="btn-export-download" id="btn-download-chunks">
+                                <i data-lucide="archive"></i>
+                                <span>Download Split Chunks ZIP</span>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW: Mapping Headers Screen -->
+                <section id="view-mapping" class="view-section">
+                    <div class="table-view-card" style="padding: 24px;">
+                        <div class="board-header" style="margin-bottom: 24px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px;">
+                            <div class="board-title-wrapper">
+                                <i data-lucide="git-merge" class="sidebar-logo-icon"></i>
+                                <h2 class="board-title">Map CSV Columns to Logical Schema</h2>
+                            </div>
+                        </div>
+                        <form id="mapping-form" class="mapping-cards-grid">
+                            <!-- Field mapping selectors injected here -->
+                        </form>
+                        <div class="modal-premium-footer" style="padding: 24px 0 0 0; margin-top: 24px; border-top: 1px solid var(--border-color);">
+                            <button type="button" class="btn-action-outline" id="btn-cancel-mapping">Cancel Mapping</button>
+                            <button type="button" class="btn-primary-dark" id="btn-submit-mapping" style="margin-left: 12px;">
+                                <span>Start Engine Audit</span>
+                                <i data-lucide="arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW: Data Processing Loading Screen -->
+                <section id="view-processing" class="view-section">
+                    <div class="processing-card-premium">
+                        <div class="processing-loader-wrapper">
+                            <div class="processing-loader-ring"></div>
+                            <i data-lucide="cpu" class="processing-loader-icon"></i>
+                        </div>
+                        <div class="processing-loader-text">
+                            <h2>Analyzing Transaction Log</h2>
+                            <p id="processing-status-text">Parsing CSV format structures...</p>
+                        </div>
+                        <div class="progress-bar-premium">
+                            <div class="progress-bar-fill-premium" id="processing-progress"></div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL: Add Country Phone Rule -->
+    <div class="modal-overlay-premium" id="phone-rule-modal">
+        <div class="modal-premium">
+            <div class="modal-premium-header">
+                <h3>Add Country Phone Rule</h3>
+                <button type="button" class="btn-close-premium" id="btn-close-phone-modal"><i data-lucide="x"></i></button>
+            </div>
+            <form id="phone-rule-form">
+                <div class="modal-premium-body">
+                    <div class="form-group">
+                        <label class="form-label-premium" for="rule-country">Country Name</label>
+                        <input type="text" id="rule-country" class="form-input-premium" placeholder="e.g. Singapore" required>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                        <div class="form-group">
+                            <label class="form-label-premium" for="rule-code">Dial Code</label>
+                            <input type="text" id="rule-code" class="form-input-premium" placeholder="e.g. 65" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label-premium" for="rule-length">Expected Length</label>
+                            <input type="number" id="rule-length" class="form-input-premium" placeholder="e.g. 8" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label-premium" for="rule-regex">Custom Regex (Optional)</label>
+                        <input type="text" id="rule-regex" class="form-input-premium" placeholder="e.g. ^[89]\d{7}$">
+                    </div>
+                </div>
+                <div class="modal-premium-footer">
+                    <button type="button" class="btn-action-outline" id="btn-cancel-phone-modal">Cancel</button>
+                    <button type="submit" class="btn-primary-dark">Save Rule</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: Upload File Drag & Drop modal overlay -->
+    <div class="modal-overlay-premium" id="upload-file-modal">
+        <div class="modal-premium" style="max-width: 550px;">
+            <div class="modal-premium-header">
+                <h3>Upload Dataset to Audit</h3>
+                <button type="button" class="btn-close-premium" id="btn-close-upload-modal"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-premium-body" style="padding-bottom: 8px;">
+                <div class="upload-modal-dropzone" id="file-drop-zone">
+                    <input type="file" id="csv-file-input" accept=".csv">
+                    <div class="upload-icon-circle">
+                        <i data-lucide="cloud-upload"></i>
+                    </div>
+                    <div class="upload-dropzone-text">
+                        <h3>Select CSV or drag it here</h3>
+                        <p>Supports client-side processing up to 100MB files.</p>
+                    </div>
+                    <span class="upload-limits-info">100% PRIVATE • LOCAL ONLY</span>
+                </div>
+            </div>
+            <div class="modal-premium-footer" style="border-top: none;">
+                <button type="button" class="btn-action-outline" id="btn-download-sample" style="margin-right: auto;">
+                    <i data-lucide="download"></i> Download Sample CSV
+                </button>
+                <button type="button" class="btn-action-outline" id="btn-cancel-upload-modal">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CDN Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+    <script src="app.js?v=4"></script>
+</body>
+</html>
