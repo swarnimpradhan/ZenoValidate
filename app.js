@@ -461,6 +461,27 @@ function setupEventListeners() {
     document.getElementById("btn-download-clean").addEventListener("click", downloadCleanCSV);
     document.getElementById("btn-download-errors").addEventListener("click", downloadErrorsCSV);
     document.getElementById("btn-download-chunks").addEventListener("click", downloadChunksZIP);
+
+    // Mobile Menu Drawer Toggles
+    const mobileMenuToggle = document.getElementById("mobile-menu-toggle");
+    const appSidebar = document.querySelector(".app-sidebar");
+    const sidebarOverlay = document.getElementById("sidebar-overlay");
+    if (mobileMenuToggle && appSidebar && sidebarOverlay) {
+        const toggleSidebar = () => {
+            appSidebar.classList.toggle("active");
+            sidebarOverlay.classList.toggle("active");
+        };
+        mobileMenuToggle.addEventListener("click", toggleSidebar);
+        sidebarOverlay.addEventListener("click", toggleSidebar);
+
+        // Auto-close drawer when user clicks on a navigation view link
+        document.querySelectorAll(".sidebar-menu-item[data-view]").forEach(item => {
+            item.addEventListener("click", () => {
+                appSidebar.classList.remove("active");
+                sidebarOverlay.classList.remove("active");
+            });
+        });
+    }
 }
 
 // ==========================================================================

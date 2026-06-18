@@ -1678,13 +1678,88 @@ body.dark-mode .btn-primary-dark {
 }
 
 /* ==========================================================================
-   Responsive Styles
+   Responsive Styles & Mobile Optimization
    ========================================================================== */
+
+/* Menu Toggle Button & Overlay base styles */
+.menu-toggle-btn {
+    display: none;
+    background: none;
+    border: none;
+    outline: none;
+    color: var(--text-primary);
+    cursor: pointer;
+    padding: 8px;
+    border-radius: var(--border-radius-sm);
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition-smooth);
+    margin-right: 8px;
+}
+
+.menu-toggle-btn:hover {
+    background-color: var(--bg-selected-light);
+}
+
+.menu-toggle-btn i {
+    width: 20px;
+    height: 20px;
+}
+
+.sidebar-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(2px);
+    z-index: 999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+}
+
+.sidebar-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
 @media (max-width: 1100px) {
+    /* Layout Overrides */
+    .app-container {
+        grid-template-columns: 1fr;
+    }
+
+    /* Transform Sidebar into a sliding drawer */
+    .app-sidebar {
+        position: fixed;
+        left: -280px;
+        top: 0;
+        width: 280px;
+        height: 100vh;
+        z-index: 1000;
+        box-shadow: 0 0 24px rgba(0, 0, 0, 0.15);
+        transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        display: flex !important;
+    }
+
+    .app-sidebar.active {
+        left: 0;
+    }
+
+    /* Show Mobile Menu Hamburger */
+    .menu-toggle-btn {
+        display: flex;
+    }
+
+    /* KPI Grid layout adjustment */
     .kpi-container {
         grid-template-columns: 1fr;
         gap: 24px;
+        padding: 20px;
     }
+
     .kpi-gauge-box {
         border-left: none;
         border-right: none;
@@ -1692,29 +1767,86 @@ body.dark-mode .btn-primary-dark {
         border-bottom: 1px solid var(--border-color);
         padding: 16px 0;
         height: auto;
+        justify-content: flex-start;
     }
+
+    .kpi-stats-box {
+        padding-left: 0;
+        justify-content: flex-start;
+        gap: 40px;
+    }
+
+    /* Kanban Horizontal Scrolling layout */
     .kanban-board {
-        grid-template-columns: repeat(2, 1fr);
-        height: auto;
-        overflow-y: visible;
+        grid-template-columns: repeat(4, 280px);
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding-bottom: 12px;
+        height: calc(100vh - 360px);
+        min-height: 450px;
     }
-    .app-container {
-        grid-template-columns: 1fr;
+
+    .kanban-column {
+        height: 100%;
+        background-color: var(--bg-card);
+        border: 1px solid var(--border-light);
+        border-radius: var(--border-radius-lg);
+        padding: 16px;
     }
-    .app-sidebar {
-        display: none; /* In a real production setup we would have a mobile hamburger */
+
+    .column-cards-list {
+        max-height: calc(100% - 40px);
     }
 }
 
-@media (max-width: 600px) {
-    .kanban-board {
-        grid-template-columns: 1fr;
-    }
+@media (max-width: 768px) {
     .app-header {
-        padding: 0 16px;
+        height: auto;
+        padding: 12px 16px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
     }
+
+    .header-left {
+        max-width: none;
+        display: flex;
+        align-items: center;
+        width: 100%;
+    }
+
+    .search-wrapper {
+        flex-grow: 1;
+        max-width: none;
+    }
+
+    .header-controls {
+        justify-content: space-between;
+        width: 100%;
+    }
+
+    /* Collapse Text labels to icon buttons on small phone screens */
+    .header-controls button span {
+        display: none;
+    }
+
+    .header-controls button {
+        padding: 10px 14px;
+        justify-content: center;
+        flex: 1;
+    }
+
+    .btn-primary-dark {
+        max-width: fit-content;
+    }
+
     .views-container {
         padding: 16px;
+        gap: 20px;
+    }
+
+    .config-container-grid {
+        grid-template-columns: 1fr;
     }
 }
 

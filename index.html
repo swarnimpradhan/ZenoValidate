@@ -115,6 +115,9 @@
             <!-- App Header Controls -->
             <header class="app-header">
                 <div class="header-left">
+                    <button class="menu-toggle-btn" id="mobile-menu-toggle" aria-label="Toggle Menu">
+                        <i data-lucide="menu"></i>
+                    </button>
                     <div class="search-wrapper">
                         <i data-lucide="search"></i>
                         <input type="text" id="global-search-input" placeholder="Search transactions...">
@@ -605,6 +608,8 @@
             </div>
         </div>
     </div>
+    
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
 
     <!-- CDN Libraries -->
     <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
