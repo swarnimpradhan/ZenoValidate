@@ -1,9 +1,5 @@
 {
-  "version": 2,
-  "name": "zenovalidate",
-  "builds": [
-    { "src": "index.html", "use": "@vercel/static" }
-  ],
+  "outputDirectory": ".",
   "routes": [
     { "src": "/(.*)", "dest": "/$1" }
   ]
