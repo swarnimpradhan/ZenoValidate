@@ -1,0 +1,16 @@
+Transaction ID,Date,Phone Number,Product SKU,Quantity,Unit Price,Total Amount,Payment Mode,Country,Customer ID,Product Name,Category,Payment Status
+TXN-2001,2026-06-15,81234567,PROD-001,2,25.00,50.00,Credit Card,SG,CUST-1001,Wireless Mouse,Electronics,Success
+TXN-2002,2026-06-16,9876543210,PROD-002,1,120.00,120.00,UPI,IN,CUST-1002,Ergonomic Chair,Furniture,Success
+TXN-2003,16/06/2026,2025550143,PROD-003,5,15.00,75.00,Paypal,US,CUST-1003,USB-C Hub,Electronics,Success
+TXN-2004,2026-06-18,12345,PROD-001,1,25.00,25.00,Credit Card,SG,CUST-1004,Wireless Mouse,Electronics,Success
+TXN-2005,2026-06-18,9876543210,PROD-002,2,120.00,250.00,UPI,IN,CUST-1005,Ergonomic Chair,Furniture,Success
+,2026-06-18,81234567,PROD-001,3,25.00,75.00,Credit Card,SG,CUST-1006,Wireless Mouse,Electronics,Success
+TXN-2007,2026/06/18,81234567,PROD-001,1,25.00,25.00,Credit Card,SG,CUST-1007,Wireless Mouse,Electronics,Success
+TXN-2008,2026-06-18,,PROD-003,2,15.00,30.00,Paypal,US,CUST-1008,USB-C Hub,Electronics,Success
+TXN-2009,2026-06-18,81234567,PROD-001,0,25.00,0.00,Credit Card,SG,CUST-1009,Wireless Mouse,Electronics,Success
+TXN-2010,2026-06-18,9876543210,PROD-002,1,120.00,120.00,Bitcoin,IN,CUST-1010,Ergonomic Chair,Furniture,Success
+TXN-2011,2026-06-18,81234567,,1,25.00,25.00,Credit Card,SG,CUST-1011,Wireless Mouse,Electronics,Success
+TXN-2012,2026-06-18,9876543210,PROD-002,1,-120.00,-120.00,UPI,IN,CUST-1012,Ergonomic Chair,Furniture,Success
+TXN-2013,2026-02-30,81234567,PROD-001,1,25.00,25.00,Credit Card,SG,CUST-1013,Wireless Mouse,Electronics,Success
+TXN-2014,2026-06-18,81234567,PROD-001,2,25.00,,Credit Card,SG,CUST-2014,Wireless Mouse,Electronics,Success
+TXN-2015,2026-06-18,81234567,PROD-001,2,25.00,50.00,,SG,CUST-2015,Wireless Mouse,Electronics,Success
